@@ -99,8 +99,8 @@ footer{margin-top:36px;font-size:14px}footer p{margin:0 0 8px}
 #knots{display:flex;flex-wrap:wrap;gap:0 8px}
 #knots button{writing-mode:vertical-rl;background:var(--paper);color:var(--ink);border:0;border-radius:0 0 5px 5px;padding:14px 9px;min-width:44px;font-size:15px}
 </style>
-<footer><p>運勢は、<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener">ウィキペディア日本語版</a>の記事から文を自動で抜き出し、決まり文句を添えて作っています。文の一部だけを抜き出すため、元の意味と違って読めることがあります。正確な内容は元の記事をご確認ください。このサイトは非公式で、ウィキメディア財団とは関係ありません。</p><p>記事の文は<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>で提供されています。</p></footer>
-<section id="rack" hidden><div id="knots"></div><p>結んだおみくじです。押すと読み返せます。保存先はこの端末だけです。</p></section>
+<footer><p>運勢は<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener">ウィキペディア日本語版</a>の記事から自動で抜き出した文に、決まり文句を添えたお遊びです。抜き出しは機械任せなので、前後の意味は元の記事でご確認ください。このサイトは非公式で、ウィキメディア財団とは関係ありません。</p><p>記事の文は<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>で提供されています。</p></footer>
+<section id="rack" hidden><div id="knots"></div><p>結んだおみくじです。押すと読み返せます。この端末にだけ残ります。</p></section>
 </main>
 <script>{
 const $=i=>document.getElementById(i),C=['仕事運','恋愛運','金運','健康運','待ち人','失せ物'];
@@ -257,7 +257,7 @@ async function live(){
     await wait(250);ok();seen.push(o.id0);seen=seen.slice(-200);put('omk-seen',seen);load(false);setBusy(false);show(stamp(deal(o)));
   }catch(e){
     if(ctl!==my)return;load(false);setBusy(false);
-    $('msg').textContent=e.message==='empty'?'お告げに使える文が見つかりませんでした。もう一度引いてください。':'ウィキペディアに接続できませんでした。通信状況を確かめて、もう一度引いてください。';
+    $('msg').textContent=e.message==='empty'?'お告げに使える文が見つかりませんでした。もう一度どうぞ。':'ウィキペディアにつながりませんでした。電波を確かめて、もう一度どうぞ。';
   }finally{clearTimeout(slow)}
 }
 function rack(){$('rack').hidden=!knots.length;$('knots').replaceChildren();knots.forEach(k=>el('button',full(k),$('knots')).onclick=()=>{if(!busy)show(k)})}
