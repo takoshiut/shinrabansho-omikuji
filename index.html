@@ -108,7 +108,7 @@ footer{margin-top:36px;font-size:14px}footer p{margin:0 0 8px}
 #knots button{writing-mode:vertical-rl;background:var(--paper);color:var(--ink);border:0;border-radius:0 0 5px 5px;padding:14px 9px;min-width:44px;font-size:15px}
 </style>
 <section id="rack" hidden><h2>結んだおみくじ <span id="kn"></span></h2><p id="tied" role="status"></p><div id="knots"></div><p>押すと読み返せます。この端末にだけ残ります。</p><div class="row"><button id="back" hidden>いまの札に戻る</button></div></section>
-<footer><p>運勢は<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener">ウィキペディア日本語版</a>の記事から自動で抜き出した文に、決まり文句を添えたお遊びです。抜き出しは機械任せなので、前後の意味は元の記事でご確認ください。このサイトは非公式で、ウィキメディア財団とは関係ありません。</p><p>記事の文は<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>で提供されています。</p></footer>
+<footer><p>運勢は<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener">ウィキペディア日本語版</a>の記事から自動で抜き出した文に、決まり文句を添えたお遊びです。抜き出しは機械任せなので、前後の意味は元の記事でご確認ください。このサイトは非公式で、ウィキメディア財団とは関係ありません。</p><p>記事の文は<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>で提供されています。</p><p>アクセス数と、引いた・共有した・結んだ回数を<a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>で数えています。どの記事が出たかは送りません。</p></footer>
 </main>
 <script>{
 const $=i=>document.getElementById(i),C=['仕事運','恋愛運','金運','健康運','待ち人','失せ物'];
@@ -257,6 +257,8 @@ async function picture(o){
 }
 function reset(m){if(/^#k-/.test(location.hash))try{history.replaceState(null,'',location.pathname)}catch{}calm();$('back').hidden=true;$('result').hidden=true;$('draw').hidden=false;$('msg').textContent=m||'次は何が出るでしょう。';scrollTo({top:0})}
 function setBusy(b,canStop){busy=b;$('draw').classList.toggle('shake',b);$('live').disabled=b;document.querySelectorAll('#topics button,.mode button').forEach(x=>x.disabled=b);$('stop').hidden=!(b&&canStop)}
+// 回数だけを数える。どの記事が出たかは送らない
+const tally=(path,title)=>{try{window.goatcounter?.count?.({path,title,event:true})}catch{}};
 const stamp=o=>({...o,id:Date.now()+'-'+Math.random(),no:1+(Math.random()*99|0)});
 
 let tick=0;
@@ -277,7 +279,7 @@ async function live(){
     await wait(Math.max(0,1300-(Date.now()-t)));ok();
     $('msg').textContent='お告げを書いています。';
     for(let i=1;i<=6;i++){stampTo(i);await wait(170);ok()}
-    await wait(250);ok();seen.push(o.id0);seen=seen.slice(-200);put('omk-seen',seen);load(false);setBusy(false);show(stamp(deal(o)));
+    await wait(250);ok();seen.push(o.id0);seen=seen.slice(-200);put('omk-seen',seen);load(false);setBusy(false);show(stamp(deal(o)));mode?tally('quiz','題名当てで引いた'):tally('draw','ふつうに引いた');
   }catch(e){
     if(ctl!==my)return;load(false);setBusy(false);
     $('msg').textContent=e.message==='empty'?'お告げに使える文が見つかりませんでした。もう一度どうぞ。':'ウィキペディアにつながりませんでした。電波を確かめて、もう一度どうぞ。';
@@ -290,7 +292,7 @@ $('stop').onclick=()=>{const c=ctl;c.abort();ctl=null;load(false);setBusy(false)
 const isTied=()=>knots.some(k=>k.id===cur.id),tieLabel=()=>$('tie').textContent=isTied()?'結んだ場所を見る':'結ぶ',calm=()=>{$('tied').textContent='';$('knots').querySelector('.new')?.classList.remove('new')};
 const glide=(e,block)=>e.scrollIntoView({block,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 $('tie').onclick=()=>{
-  if(!isTied()){const{q,...k}=cur;knots=[k,...knots].slice(0,60);put('omk-knots',knots);rack();tieLabel();$('knots').firstChild.className='new';$('tied').textContent=`「${full(k)}」を結びました`}
+  if(!isTied()){const{q,...k}=cur;knots=[k,...knots].slice(0,60);put('omk-knots',knots);tally('tie','結んだ');rack();tieLabel();$('knots').firstChild.className='new';$('tied').textContent=`「${full(k)}」を結びました`}
   glide($('rack'),'center');
 };
 $('back').onclick=()=>glide($('result'),'start');
@@ -322,12 +324,13 @@ async function copyImage(){
 $('cimg').onclick=async()=>{if(await copyImage()){say($('cimg'),'コピーしました','画像をコピー');note('画像をコピーしました。投稿したい場所に貼り付けてください。')}else note(HOLD)};
 // 先にコピーを済ませてから開く（開いたあとだと、ブラウザがコピーを断ることがある）
 $('ximg').onclick=async()=>{
-  const ok=await copyImage();note(ok?'画像をコピーしました。Xの入力欄に貼り付けると、画像が付きます。':HOLD);if(!ok)return;
+  const ok=await copyImage();if(ok)tally('share-x-image','画像をコピーしてXを開いた');note(ok?'画像をコピーしました。Xの入力欄に貼り付けると、画像が付きます。':HOLD);if(!ok)return;
   const w=window.open($('sx').href,'_blank');if(w)w.opener=null;else note('画像をコピーしました。下の「X」を押して、入力欄に貼り付けてください。');
 };
-$('send').onclick=()=>navigator.share({files:[card],text:shareText(cur)}).catch(e=>{if(e.name!=='AbortError')say($('send'),'共有できませんでした','画像つきで共有')});
+$('send').onclick=()=>navigator.share({files:[card],text:shareText(cur)}).then(()=>tally('share-image','画像つきで共有')).catch(e=>{if(e.name!=='AbortError')say($('send'),'共有できませんでした','画像つきで共有')});
 let topic=get('omk-topic','おまかせ');if(!(topic in TOPICS))topic='おまかせ';
 Object.keys(TOPICS).forEach(k=>{const b=el('button',k,$('topics'));b.setAttribute('aria-pressed',k===topic);b.onclick=()=>{topic=k;put('omk-topic',k);[...$('topics').children].forEach(x=>x.setAttribute('aria-pressed',x===b))}});
+[['sx','share-x','文をXへ'],['sl','share-line','文をLINEへ'],['sb','share-bluesky','文をBlueskyへ'],['cimg','copy-image','画像をコピー'],['img','save-image','画像を保存']].forEach(([i,p,t])=>$(i).addEventListener('click',()=>tally(p,t)));
 rack();
 const opened=new URLSearchParams(location.search).get('card')||location.hash.slice(1);
 if(/^k-/.test(opened)){
@@ -335,4 +338,6 @@ if(/^k-/.test(opened)){
   setBusy(true);$('msg').textContent='同じ札を用意しています。';
   fromKey(opened,AbortSignal.timeout?.(20000)).then(o=>{setBusy(false);show(o)},()=>{setBusy(false);reset('同じ札を用意できませんでした。新しく引いてください。')});
 }
-}</script></body></html>
+}</script><script>window.goatcounter={path:()=>location.pathname}</script>
+<script data-goatcounter="https://takotako.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
