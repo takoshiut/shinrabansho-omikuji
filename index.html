@@ -55,7 +55,7 @@ a{color:var(--gold);overflow-wrap:anywhere}[hidden]{display:none!important}
 <text x="150" y="182" text-anchor="middle" font-family="Yuji Syuku,serif" font-size="38" fill="#241310"><tspan x="150">森羅</tspan><tspan x="150" dy="44">万象</tspan></text>
 </g></svg></div>
 <div id="load" hidden><div id="seals"></div><p id="sec" aria-hidden="true"></p></div>
-<p id="msg" role="status">何が大吉で、何が大凶か。引くまでわかりません。</p>
+<p id="msg" role="status">ウィキペディアの記事をランダムに1つ引いて、その文章で運勢を占います。「カピバラ大吉」や「マリネ凶」が出るかも。</p>
 <div class="mode" role="group" aria-label="遊び方"><button id="m0">ふつうに引く</button><button id="m1">題名当て</button></div>
 <div id="topics" role="group" aria-label="題材"></div>
 <div class="row"><button class="main" id="live">おみくじを引く</button><button id="stop" hidden>やめる</button></div>
@@ -265,7 +265,7 @@ $('live').onclick=live;$('again').onclick=()=>reset();
 $('stop').onclick=()=>{const c=ctl;c.abort();ctl=null;load(false);setBusy(false);$('msg').textContent='筒を置きました。'};
 $('tie').onclick=()=>{const{q,...k}=cur;knots=[k,...knots].slice(0,60);put('omk-knots',knots);rack();$('tie').disabled=true;$('tie').textContent='結びました'};
 $('copy').onclick=async()=>{const t=`【${full(cur)}】\n`+cur.f.map((f,i)=>C[i]+'：'+f.t).join('\n')+'\n#森羅万象おみくじ';try{await navigator.clipboard.writeText(t);$('copy').textContent='コピーしました'}catch{$('copy').textContent='コピーできません'}};
-const setMode=m=>{mode=m;put('omk-mode',m);$('m0').setAttribute('aria-pressed',!m);$('m1').setAttribute('aria-pressed',!!m);$('msg').textContent=m?'題名が伏せられた札から、何のことか当ててください。':'何が大吉で、何が大凶か。引くまでわかりません。'};
+const setMode=m=>{mode=m;put('omk-mode',m);$('m0').setAttribute('aria-pressed',!m);$('m1').setAttribute('aria-pressed',!!m);$('msg').textContent=m?'題名が伏せられた札から、何のことか当ててください。':'ウィキペディアの記事をランダムに1つ引いて、その文章で運勢を占います。「カピバラ大吉」や「マリネ凶」が出るかも。'};
 $('m0').onclick=()=>busy||setMode(0);$('m1').onclick=()=>busy||setMode(1);setMode(mode?1:0);
 let card=null,cardUrl='';
 async function makeCard(o){
