@@ -13,6 +13,7 @@ body{margin:0;color-scheme:light;background:var(--red);color:#fff;font:500 16px/
 main{max-width:620px;margin:auto;padding:24px 16px 56px}
 h1,h2,.name{font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;font-weight:400;line-height:1.1;margin:0}
 h1{font-size:clamp(34px,10vw,50px);text-align:center}
+h1 a{color:inherit;text-decoration:none;display:inline-block;padding:4px 0}
 button{font:700 16px/1.3 "Zen Old Mincho",serif;min-height:48px;padding:10px 18px;border-radius:6px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
 button.main{background:var(--gold);border-color:var(--gold);color:var(--ink);font-size:18px}
 button:disabled{opacity:.5;cursor:default}
@@ -21,7 +22,7 @@ a{color:var(--gold);overflow-wrap:anywhere}[hidden]{display:none!important}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<h1>森羅万象おみくじ</h1>
+<h1><a href="./" id="home">森羅万象おみくじ</a></h1>
 
 <style>
 #tube{display:block;width:min(74vw,290px);margin:10px auto 0}
@@ -262,6 +263,7 @@ async function live(){
 }
 function rack(){$('rack').hidden=!knots.length;$('knots').replaceChildren();knots.forEach(k=>el('button',full(k),$('knots')).onclick=()=>{if(!busy)show(k)})}
 $('live').onclick=live;$('again').onclick=()=>reset();
+$('home').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(busy)$('stop').click();reset();setMode(mode)};
 $('stop').onclick=()=>{const c=ctl;c.abort();ctl=null;load(false);setBusy(false);$('msg').textContent='おみくじを引くのをやめました。'};
 $('tie').onclick=()=>{const{q,...k}=cur;knots=[k,...knots].slice(0,60);put('omk-knots',knots);rack();$('tie').disabled=true;$('tie').textContent='結びました'};
 $('copy').onclick=async()=>{const t=`【${full(cur)}】\n`+cur.f.map((f,i)=>C[i]+'：'+f.t).join('\n')+'\n#森羅万象おみくじ';try{await navigator.clipboard.writeText(t);$('copy').textContent='コピーしました'}catch{$('copy').textContent='コピーできません'}};
