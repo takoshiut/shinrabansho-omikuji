@@ -78,6 +78,7 @@ a{color:var(--gold);overflow-wrap:anywhere}[hidden]{display:none!important}
 #opts button{background:var(--paper);color:var(--ink);border-color:var(--paper);overflow-wrap:anywhere}#opts button:disabled{text-decoration:line-through}
 .cols .shut{opacity:.35}
 #share{text-align:center;margin-top:24px}#share .row{margin-top:12px}#share p{margin:20px 0 0}#note{color:var(--gold)}#share #note{margin-top:12px}#prev{display:block;width:min(70vw,260px);aspect-ratio:1;margin:auto;border:3px solid #fff}
+#inapp{border:2px solid var(--gold);border-radius:8px;padding:4px 14px 16px;margin-top:18px}#inapp p{margin-top:12px;font-size:15px}#share a.main{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 #share a{display:flex;align-items:center;min-height:48px;padding:10px 18px;border:2px solid #fff;border-radius:6px;color:#fff;text-decoration:none;font-weight:700}
 .src h2{font-size:26px;margin-top:34px}
 dl{margin:12px 0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:9px 12px}dt{font-weight:700;color:var(--gold)}dd{margin:0}
@@ -89,8 +90,10 @@ dl{margin:12px 0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:9px 
 <div id="after">
 <div class="row"><button class="main" id="again">もう一度引く</button><button id="tie">結ぶ</button></div>
 <div id="share"><img id="prev" alt="共有用の正方形の画像" hidden>
+<div id="inapp" hidden><p>アプリの中の画面では、画像を付けられないことがあります。SafariやChromeで開くと、同じ札を画像つきで共有できます。</p><div class="row"><a class="main" id="ext" rel="noopener">ブラウザで開く</a><button id="clink">この札のリンクをコピー</button></div><p>開かないときは、画面のメニューから「ブラウザで開く」を選ぶか、コピーしたリンクをSafariやChromeに貼り付けてください。</p></div>
 <div class="row"><button class="main" id="send" hidden>画像つきで共有</button><button id="ximg">画像をコピーしてXを開く</button><button id="cimg">画像をコピー</button><button id="img">画像を保存</button></div>
 <p id="note" role="status"></p>
+
 <p>画像なしで、文とリンクを送る</p><div class="row"><a id="sx" target="_blank" rel="noopener">X</a><a id="sl" target="_blank" rel="noopener">LINE</a><a id="sb" target="_blank" rel="noopener">Bluesky</a><button id="copy">文をコピー</button></div></div>
 <div class="src"><h2>お告げのもとになった文</h2><dl id="facts"></dl><p>出典 <span id="links"></span>（CC BY-SA 4.0、一部を抜粋）</p></div></div>
 </section>
@@ -154,21 +157,36 @@ const T=[
 const tone=r=>/凶/.test(r)?2:/^(?:大吉|中吉)$/.test(r)?0:1;
 
 function compose(name,text,r){
-  const ps=phrases(text,name);if(ps.length<6)return null;
-  const f=[],k=tone(r);
+  const ps=phrases(text,name).map((p,x)=>({...p,x}));if(ps.length<6)return null;
+  const f=[],c=[],k=tone(r);
   for(const i of[0,1,2,3,4,5].sort(()=>Math.random()-.5)){
     let bi=0,bs=-1;ps.forEach((p,j)=>{const s=(FIT[i].test(p.p)?1.5:0)+p.w+Math.random()*.9;if(s>bs){bs=s;bi=j}});
     const p=ps.splice(bi,1)[0];
-    f[i]={t:'「'+p.p+'」'+pick(T[i][k]),b:[...p.b].length>110?[...p.b].slice(0,109).join('')+'…':p.b};
+    const ti=Math.random()*T[i][k].length|0;c[i]=[p.x,ti];f[i]={t:'「'+p.p+'」'+T[i][k][ti],b:[...p.b].length>110?[...p.b].slice(0,109).join('')+'…':p.b};
   }
-  return{n:name,r,f};
+  return{n:name,r,f,c};
 }
+const good=p=>{const n=base(p.title);return p.categories&&!p.categories.some(c=>NGCAT.test(c.title))&&!NG.test(n)&&[...n].length<=12&&/[ぁ-んァ-ヶ一-龠]/.test(n)&&!/^\d+年|の一覧$/.test(n)};
+// 札を短い番号にして、別のブラウザでも同じ札を開けるようにする（文そのものはURLに入れず、記事から作り直す）
+const sum=f=>[...f.map(x=>x.t).join('')].reduce((a,ch)=>(a*31+ch.codePointAt(0))%46655,7).toString(36);
+const keyOf=o=>o.c&&o.id0?['k',o.id0,RANK.findIndex(x=>x[0]===o.r),o.no,...o.c.map(x=>x.join('_')),sum(o.f)].join('-'):'';
+async function fromKey(key,signal){
+  const m=key.match(/^k-(\d{1,9})-([0-6])-(\d{1,2})((?:-\d{1,4}_\d){6})-(\w{1,4})$/);if(!m)throw Error('key');
+  const[p]=await api({prop:'extracts|categories',cllimit:'max',explaintext:1,exsectionformat:'wiki',pageids:m[1]},signal);
+  if(!p?.extract||!good(p))throw Error('key');
+  const n=base(p.title),r=RANK[m[2]][0],ps=phrases(p.extract,n),c=m[4].slice(1).split('-').map(x=>x.split('_').map(Number));
+  const f=c.map(([x,t],i)=>{const q=ps[x],w=T[i][tone(r)][t];if(!q||!w)throw Error('key');return{t:'「'+q.p+'」'+w,b:clip(q.b)}});
+  if(sum(f)!==m[5])throw Error('key');
+  return{n,r,f,c,no:+m[3],id0:p.pageid,id:key,d:[],l:[source(p)]};
+}
+const clip=b=>[...b].length>110?[...b].slice(0,109).join('')+'…':b;
+const source=p=>({title:p.title+'（ウィキペディア日本語版）',url:'https://ja.wikipedia.org/?curid='+p.pageid});
 async function draw(tp,r,signal,found){
   const all=Object.values(TOPICS).slice(1);
   for(let round=0;round<3;round++){
     const t=tp||(Math.random()<.35?'':pick(all));
     const gen=t?{generator:'search',gsrsort:'random',gsrlimit:20,gsrnamespace:0,gsrsearch:'articletopic:'+t+' -articletopic:biography'}:{generator:'random',grnnamespace:0,grnlimit:40};
-    const ok=(await api({...gen,prop:'info|categories',cllimit:'max'},signal)).filter(p=>{const n=base(p.title);return p.categories&&!p.categories.some(c=>NGCAT.test(c.title))&&!NG.test(n)&&[...n].length<=12&&/[ぁ-んァ-ヶ一-龠]/.test(n)&&!/^\d+年|の一覧$/.test(n)});
+    const ok=(await api({...gen,prop:'info|categories',cllimit:'max'},signal)).filter(good);
     const c=ok.filter(p=>p.length>2500&&!seen.includes(p.pageid)).map(p=>[Math.random()*Math.min(p.length,20000)**.5,p]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).slice(0,4);
     for(const p of c){
       const[x]=await api({prop:'extracts',explaintext:1,exsectionformat:'wiki',pageids:p.pageid},signal);
@@ -201,7 +219,7 @@ function show(o,scroll=true){
     $('qnote').textContent=`いま正解すると${q.pts}点。お告げを1つ開くか、答えを間違えるたびに1点減ります。`;
     $('hint').disabled=q.open>=6;$('opts').replaceChildren();
     q.opts.forEach(x=>{const b=el('button',x,$('opts'));b.disabled=q.out.includes(x);b.onclick=()=>guess(x)})}
-  if(!hide){links(o);makeCard(o)}
+  if(!hide){links(o);makeCard(o);inapp(o)}
   if(scroll)scrollTo({top:0});
 }
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -237,7 +255,7 @@ async function picture(o){
   put('出典：ウィキペディア日本語版「'+o.n+'」 CC BY-SA 4.0（抜粋）',971,20,Z,'#6b4a42');put('森羅万象おみくじ　'+PAGE.replace(/^https:\/\/|\/$/g,''),1040,26,Z,'#fff');
   return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/png'));
 }
-function reset(m){calm();$('back').hidden=true;$('result').hidden=true;$('draw').hidden=false;$('msg').textContent=m||'次は何が出るでしょう。';scrollTo({top:0})}
+function reset(m){if(/^#k-/.test(location.hash))try{history.replaceState(null,'',location.pathname)}catch{}calm();$('back').hidden=true;$('result').hidden=true;$('draw').hidden=false;$('msg').textContent=m||'次は何が出るでしょう。';scrollTo({top:0})}
 function setBusy(b,canStop){busy=b;$('draw').classList.toggle('shake',b);$('live').disabled=b;document.querySelectorAll('#topics button,.mode button').forEach(x=>x.disabled=b);$('stop').hidden=!(b&&canStop)}
 const stamp=o=>({...o,id:Date.now()+'-'+Math.random(),no:1+(Math.random()*99|0)});
 
@@ -279,16 +297,24 @@ $('back').onclick=()=>glide($('result'),'start');
 $('copy').onclick=async()=>{const t=`【${full(cur)}】\n`+cur.f.map((f,i)=>C[i]+'：'+f.t).join('\n')+'\n#森羅万象おみくじ';try{await navigator.clipboard.writeText(t);$('copy').textContent='コピーしました'}catch{$('copy').textContent='コピーできません'}};
 const setMode=m=>{mode=m;put('omk-mode',m);$('m0').setAttribute('aria-pressed',!m);$('m1').setAttribute('aria-pressed',!!m);$('msg').textContent=m?'記事の題名を伏せて、おみくじを引きます。運勢の文をヒントに、題名を4つの中から当ててください':'ウィキペディアの記事を1つランダムに選び、その中の文で運勢を占います'};
 $('m0').onclick=()=>busy||setMode(0);$('m1').onclick=()=>busy||setMode(1);setMode(mode?1:0);
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA),DROID=/Android/.test(UA);
+const INAPP=/Twitter|\bLine\/|Instagram|FBA[NV]|FB_IAB|; wv\)/.test(UA)||((IOS||DROID)&&!navigator.canShare);
+function inapp(o){
+  const key=keyOf(o);$('inapp').hidden=!INAPP||!key;if(!INAPP||!key||!PAGE)return;
+  const u=PAGE+'#'+key;try{history.replaceState(null,'','#'+key)}catch{}
+  $('ext').href=IOS?'x-safari-'+u:DROID?'intent://'+u.replace('https://','').replace('#','?card=')+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end':u;
+  $('clink').onclick=()=>navigator.clipboard.writeText(u).then(()=>say($('clink'),'コピーしました','この札のリンクをコピー'),()=>note('コピーできませんでした。画面のメニューから「ブラウザで開く」を選んでください。'));
+}
 let card=null,cardUrl='';
 async function makeCard(o){
   card=null;$('prev').hidden=true;['send','img','cimg','ximg'].forEach(i=>$(i).disabled=true);$('note').textContent=$('send').hidden?'':'「画像つきで共有」でXを選ぶと、画像と文をまとめて送れます。';
   try{const b=await picture(o);if(cur!==o)return;card=new File([b],'omikuji-'+o.no+'.png',{type:'image/png'});
-    URL.revokeObjectURL(cardUrl);cardUrl=URL.createObjectURL(b);$('prev').src=cardUrl;$('prev').hidden=false;['send','img','cimg','ximg'].forEach(i=>$(i).disabled=false)}catch{}
+    URL.revokeObjectURL(cardUrl);cardUrl=URL.createObjectURL(b);$('prev').src=await new Promise(y=>{const q=new FileReader;q.onload=()=>y(q.result);q.readAsDataURL(b)});if(cur!==o)return;$('prev').hidden=false;['send','img','cimg','ximg'].forEach(i=>$(i).disabled=false)}catch{}
 }
 const say=(b,t,back)=>{b.textContent=t;setTimeout(()=>b.textContent=back,2500)};
 $('img').onclick=()=>{const a=document.createElement('a');a.href=cardUrl;a.download=card.name;document.body.append(a);a.click();a.remove();say($('img'),'保存しました','画像を保存')};
 try{$('send').hidden=!navigator.canShare?.({files:[new File(['x'],'x.png',{type:'image/png'})]})}catch{}
-if($('send').hidden)$('ximg').className='main';
+if(INAPP){$('ximg').hidden=$('img').hidden=true;$('send').className=''}else if($('send').hidden)$('ximg').className='main';
 const note=t=>$('note').textContent=t,HOLD='この端末では画像をコピーできませんでした。上の画像を長押し（パソコンは右クリック）してコピーするか、「画像を保存」を使ってください。';
 async function copyImage(){
   try{await navigator.clipboard.write([new ClipboardItem({'image/png':new Blob([card],{type:'image/png'})})]);return true}catch{return false}
@@ -303,4 +329,10 @@ $('send').onclick=()=>navigator.share({files:[card],text:shareText(cur)}).catch(
 let topic=get('omk-topic','おまかせ');if(!(topic in TOPICS))topic='おまかせ';
 Object.keys(TOPICS).forEach(k=>{const b=el('button',k,$('topics'));b.setAttribute('aria-pressed',k===topic);b.onclick=()=>{topic=k;put('omk-topic',k);[...$('topics').children].forEach(x=>x.setAttribute('aria-pressed',x===b))}});
 rack();
+const opened=new URLSearchParams(location.search).get('card')||location.hash.slice(1);
+if(/^k-/.test(opened)){
+  if(location.search)try{history.replaceState(null,'',location.pathname)}catch{}
+  setBusy(true);$('msg').textContent='同じ札を用意しています。';
+  fromKey(opened,AbortSignal.timeout?.(20000)).then(o=>{setBusy(false);show(o)},()=>{setBusy(false);reset('同じ札を用意できませんでした。新しく引いてください。')});
+}
 }</script></body></html>
