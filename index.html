@@ -77,7 +77,7 @@ a{color:var(--gold);overflow-wrap:anywhere}[hidden]{display:none!important}
 #opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #opts button{background:var(--paper);color:var(--ink);border-color:var(--paper);overflow-wrap:anywhere}#opts button:disabled{text-decoration:line-through}
 .cols .shut{opacity:.35}
-#share{text-align:center;margin-top:24px}#share .row{margin-top:12px}#share p{margin:20px 0 0}#prev{display:block;width:min(70vw,260px);aspect-ratio:1;margin:auto;border:3px solid #fff}
+#share{text-align:center;margin-top:24px}#share .row{margin-top:12px}#share p{margin:20px 0 0}#note{color:var(--gold)}#share #note{margin-top:12px}#prev{display:block;width:min(70vw,260px);aspect-ratio:1;margin:auto;border:3px solid #fff}
 #share a{display:flex;align-items:center;min-height:48px;padding:10px 18px;border:2px solid #fff;border-radius:6px;color:#fff;text-decoration:none;font-weight:700}
 .src h2{font-size:26px;margin-top:34px}
 dl{margin:12px 0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:9px 12px}dt{font-weight:700;color:var(--gold)}dd{margin:0}
@@ -89,7 +89,8 @@ dl{margin:12px 0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:9px 
 <div id="after">
 <div class="row"><button class="main" id="again">もう一度引く</button><button id="tie">結ぶ</button></div>
 <div id="share"><img id="prev" alt="共有用の正方形の画像" hidden>
-<div class="row"><button class="main" id="send" hidden>画像つきで共有</button><button id="cimg" hidden>画像をコピー</button><button id="img">画像を保存</button></div>
+<div class="row"><button class="main" id="send" hidden>画像つきで共有</button><button id="ximg">画像をコピーしてXを開く</button><button id="cimg">画像をコピー</button><button id="img">画像を保存</button></div>
+<p id="note" role="status"></p>
 <p>画像なしで、文とリンクを送る</p><div class="row"><a id="sx" target="_blank" rel="noopener">X</a><a id="sl" target="_blank" rel="noopener">LINE</a><a id="sb" target="_blank" rel="noopener">Bluesky</a><button id="copy">文をコピー</button></div></div>
 <div class="src"><h2>お告げのもとになった文</h2><dl id="facts"></dl><p>出典 <span id="links"></span>（CC BY-SA 4.0、一部を抜粋）</p></div></div>
 </section>
@@ -280,15 +281,24 @@ const setMode=m=>{mode=m;put('omk-mode',m);$('m0').setAttribute('aria-pressed',!
 $('m0').onclick=()=>busy||setMode(0);$('m1').onclick=()=>busy||setMode(1);setMode(mode?1:0);
 let card=null,cardUrl='';
 async function makeCard(o){
-  card=null;$('prev').hidden=true;['send','img','cimg'].forEach(i=>$(i).disabled=true);
+  card=null;$('prev').hidden=true;['send','img','cimg','ximg'].forEach(i=>$(i).disabled=true);$('note').textContent=$('send').hidden?'':'「画像つきで共有」でXを選ぶと、画像と文をまとめて送れます。';
   try{const b=await picture(o);if(cur!==o)return;card=new File([b],'omikuji-'+o.no+'.png',{type:'image/png'});
-    URL.revokeObjectURL(cardUrl);cardUrl=URL.createObjectURL(b);$('prev').src=cardUrl;$('prev').hidden=false;['send','img','cimg'].forEach(i=>$(i).disabled=false)}catch{}
+    URL.revokeObjectURL(cardUrl);cardUrl=URL.createObjectURL(b);$('prev').src=cardUrl;$('prev').hidden=false;['send','img','cimg','ximg'].forEach(i=>$(i).disabled=false)}catch{}
 }
 const say=(b,t,back)=>{b.textContent=t;setTimeout(()=>b.textContent=back,2500)};
 $('img').onclick=()=>{const a=document.createElement('a');a.href=cardUrl;a.download=card.name;document.body.append(a);a.click();a.remove();say($('img'),'保存しました','画像を保存')};
 try{$('send').hidden=!navigator.canShare?.({files:[new File(['x'],'x.png',{type:'image/png'})]})}catch{}
-$('cimg').hidden=!$('send').hidden||!window.ClipboardItem||!navigator.clipboard?.write;
-$('cimg').onclick=()=>navigator.clipboard.write([new ClipboardItem({'image/png':card})]).then(()=>say($('cimg'),'コピーしました','画像をコピー'),()=>say($('cimg'),'コピーできません','画像をコピー'));
+if($('send').hidden)$('ximg').className='main';
+const note=t=>$('note').textContent=t,HOLD='この端末では画像をコピーできませんでした。上の画像を長押し（パソコンは右クリック）してコピーするか、「画像を保存」を使ってください。';
+async function copyImage(){
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':new Blob([card],{type:'image/png'})})]);return true}catch{return false}
+}
+$('cimg').onclick=async()=>{if(await copyImage()){say($('cimg'),'コピーしました','画像をコピー');note('画像をコピーしました。投稿したい場所に貼り付けてください。')}else note(HOLD)};
+// 先にコピーを済ませてから開く（開いたあとだと、ブラウザがコピーを断ることがある）
+$('ximg').onclick=async()=>{
+  const ok=await copyImage();note(ok?'画像をコピーしました。Xの入力欄に貼り付けると、画像が付きます。':HOLD);if(!ok)return;
+  const w=window.open($('sx').href,'_blank');if(w)w.opener=null;else note('画像をコピーしました。下の「X」を押して、入力欄に貼り付けてください。');
+};
 $('send').onclick=()=>navigator.share({files:[card],text:shareText(cur)}).catch(e=>{if(e.name!=='AbortError')say($('send'),'共有できませんでした','画像つきで共有')});
 let topic=get('omk-topic','おまかせ');if(!(topic in TOPICS))topic='おまかせ';
 Object.keys(TOPICS).forEach(k=>{const b=el('button',k,$('topics'));b.setAttribute('aria-pressed',k===topic);b.onclick=()=>{topic=k;put('omk-topic',k);[...$('topics').children].forEach(x=>x.setAttribute('aria-pressed',x===b))}});
