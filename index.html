@@ -265,7 +265,7 @@ $('live').onclick=live;$('again').onclick=()=>reset();
 $('stop').onclick=()=>{const c=ctl;c.abort();ctl=null;load(false);setBusy(false);$('msg').textContent='おみくじを引くのをやめました。'};
 $('tie').onclick=()=>{const{q,...k}=cur;knots=[k,...knots].slice(0,60);put('omk-knots',knots);rack();$('tie').disabled=true;$('tie').textContent='結びました'};
 $('copy').onclick=async()=>{const t=`【${full(cur)}】\n`+cur.f.map((f,i)=>C[i]+'：'+f.t).join('\n')+'\n#森羅万象おみくじ';try{await navigator.clipboard.writeText(t);$('copy').textContent='コピーしました'}catch{$('copy').textContent='コピーできません'}};
-const setMode=m=>{mode=m;put('omk-mode',m);$('m0').setAttribute('aria-pressed',!m);$('m1').setAttribute('aria-pressed',!!m);$('msg').textContent=m?'お告げを読んで、伏せてある題名を当ててください':'ウィキペディアの記事を1つランダムに選び、その中の文で運勢を占います'};
+const setMode=m=>{mode=m;put('omk-mode',m);$('m0').setAttribute('aria-pressed',!m);$('m1').setAttribute('aria-pressed',!!m);$('msg').textContent=m?'記事の題名を伏せて、おみくじを引きます。運勢の文をヒントに、題名を4つの中から当ててください':'ウィキペディアの記事を1つランダムに選び、その中の文で運勢を占います'};
 $('m0').onclick=()=>busy||setMode(0);$('m1').onclick=()=>busy||setMode(1);setMode(mode?1:0);
 let card=null,cardUrl='';
 async function makeCard(o){
