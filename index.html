@@ -96,12 +96,15 @@ dl{margin:12px 0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:9px 
 
 <style>
 footer{margin-top:36px;font-size:14px}footer p{margin:0 0 8px}
-#rack{margin-top:36px;border-top:4px solid var(--gold)}
-#knots{display:flex;flex-wrap:wrap;gap:0 8px}
+#rack{margin-top:40px;text-align:center}#rack h2{font-size:26px}#rack p{margin:10px 0}#tied{color:var(--gold);font-weight:700}#tied:empty{display:none}
+#knots{border-top:5px solid var(--gold);margin-top:14px}
+#knots .new{outline:4px solid var(--gold);outline-offset:3px;transform-origin:50% 0;animation:tie 1.5s .45s ease-out backwards}
+@keyframes tie{0%{transform:translateY(-46px) scale(1.5);opacity:0}30%{transform:none;opacity:1}45%{transform:rotate(13deg)}60%{transform:rotate(-9deg)}75%{transform:rotate(5deg)}90%{transform:rotate(-2deg)}}
+#knots{display:flex;flex-wrap:wrap;gap:12px 12px}
 #knots button{writing-mode:vertical-rl;background:var(--paper);color:var(--ink);border:0;border-radius:0 0 5px 5px;padding:14px 9px;min-width:44px;font-size:15px}
 </style>
+<section id="rack" hidden><h2>結んだおみくじ <span id="kn"></span></h2><p id="tied" role="status"></p><div id="knots"></div><p>押すと読み返せます。この端末にだけ残ります。</p><div class="row"><button id="back" hidden>いまの札に戻る</button></div></section>
 <footer><p>運勢は<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener">ウィキペディア日本語版</a>の記事から自動で抜き出した文に、決まり文句を添えたお遊びです。抜き出しは機械任せなので、前後の意味は元の記事でご確認ください。このサイトは非公式で、ウィキメディア財団とは関係ありません。</p><p>記事の文は<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>で提供されています。</p></footer>
-<section id="rack" hidden><div id="knots"></div><p>結んだおみくじです。押すと読み返せます。この端末にだけ残ります。</p></section>
 </main>
 <script>{
 const $=i=>document.getElementById(i),C=['仕事運','恋愛運','金運','健康運','待ち人','失せ物'];
@@ -192,7 +195,7 @@ function show(o,scroll=true){
   o.f.forEach((f,i)=>{const d=el('div','',c);el('b',C[i],d);const op=!hide||i<q.open;if(!op)d.className='shut';el('span',op?(hide?f.t.replaceAll(o.n,'○○'):f.t):'',d);el('dt',C[i],$('facts'));el('dd',f.b,$('facts'))});
   $('links').replaceChildren();
   o.l.forEach((l,i)=>{if(i)$('links').append('、');const a=el('a',l.title||l.url,$('links'));a.href=l.url;a.target='_blank';a.rel='noopener'});
-  $('tie').disabled=knots.some(k=>k.id===o.id);$('tie').textContent=$('tie').disabled?'結びました':'結ぶ';$('copy').textContent='文をコピー';
+  tieLabel();calm();$('back').hidden=false;$('copy').textContent='文をコピー';
   if(q){$('verdict').textContent=q.done?(q.won?`当たり！ ${q.pts}点`:`答えは「${o.n}」`)+`\n${score.n}問で合計${score.p}点`:'';
     $('qnote').textContent=`いま正解すると${q.pts}点。お告げを1つ開くか、答えを間違えるたびに1点減ります。`;
     $('hint').disabled=q.open>=6;$('opts').replaceChildren();
@@ -233,7 +236,7 @@ async function picture(o){
   put('出典：ウィキペディア日本語版「'+o.n+'」 CC BY-SA 4.0（抜粋）',971,20,Z,'#6b4a42');put('森羅万象おみくじ　'+PAGE.replace(/^https:\/\/|\/$/g,''),1040,26,Z,'#fff');
   return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/png'));
 }
-function reset(m){$('result').hidden=true;$('draw').hidden=false;$('msg').textContent=m||'次は何が出るでしょう。';scrollTo({top:0})}
+function reset(m){calm();$('back').hidden=true;$('result').hidden=true;$('draw').hidden=false;$('msg').textContent=m||'次は何が出るでしょう。';scrollTo({top:0})}
 function setBusy(b,canStop){busy=b;$('draw').classList.toggle('shake',b);$('live').disabled=b;document.querySelectorAll('#topics button,.mode button').forEach(x=>x.disabled=b);$('stop').hidden=!(b&&canStop)}
 const stamp=o=>({...o,id:Date.now()+'-'+Math.random(),no:1+(Math.random()*99|0)});
 
@@ -261,11 +264,17 @@ async function live(){
     $('msg').textContent=e.message==='empty'?'お告げに使える文が見つかりませんでした。もう一度どうぞ。':'ウィキペディアにつながりませんでした。電波を確かめて、もう一度どうぞ。';
   }finally{clearTimeout(slow)}
 }
-function rack(){$('rack').hidden=!knots.length;$('knots').replaceChildren();knots.forEach(k=>el('button',full(k),$('knots')).onclick=()=>{if(!busy)show(k)})}
+function rack(){$('rack').hidden=!knots.length;$('kn').textContent=knots.length+'枚';$('knots').replaceChildren();knots.forEach(k=>el('button',full(k),$('knots')).onclick=()=>{if(!busy)show(k)})}
 $('live').onclick=live;$('again').onclick=()=>reset();
 $('home').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(busy)$('stop').click();reset();setMode(mode)};
 $('stop').onclick=()=>{const c=ctl;c.abort();ctl=null;load(false);setBusy(false);$('msg').textContent='おみくじを引くのをやめました。'};
-$('tie').onclick=()=>{const{q,...k}=cur;knots=[k,...knots].slice(0,60);put('omk-knots',knots);rack();$('tie').disabled=true;$('tie').textContent='結びました'};
+const isTied=()=>knots.some(k=>k.id===cur.id),tieLabel=()=>$('tie').textContent=isTied()?'結んだ場所を見る':'結ぶ',calm=()=>{$('tied').textContent='';$('knots').querySelector('.new')?.classList.remove('new')};
+const glide=(e,block)=>e.scrollIntoView({block,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('tie').onclick=()=>{
+  if(!isTied()){const{q,...k}=cur;knots=[k,...knots].slice(0,60);put('omk-knots',knots);rack();tieLabel();$('knots').firstChild.className='new';$('tied').textContent=`「${full(k)}」を結びました`}
+  glide($('rack'),'center');
+};
+$('back').onclick=()=>glide($('result'),'start');
 $('copy').onclick=async()=>{const t=`【${full(cur)}】\n`+cur.f.map((f,i)=>C[i]+'：'+f.t).join('\n')+'\n#森羅万象おみくじ';try{await navigator.clipboard.writeText(t);$('copy').textContent='コピーしました'}catch{$('copy').textContent='コピーできません'}};
 const setMode=m=>{mode=m;put('omk-mode',m);$('m0').setAttribute('aria-pressed',!m);$('m1').setAttribute('aria-pressed',!!m);$('msg').textContent=m?'記事の題名を伏せて、おみくじを引きます。運勢の文をヒントに、題名を4つの中から当ててください':'ウィキペディアの記事を1つランダムに選び、その中の文で運勢を占います'};
 $('m0').onclick=()=>busy||setMode(0);$('m1').onclick=()=>busy||setMode(1);setMode(mode?1:0);
