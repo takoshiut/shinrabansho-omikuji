@@ -146,7 +146,6 @@ const T=[
 [['まねすれば元気百倍。','今日も快調なり。','よく笑い、よく眠れ。','肌つやもよし。'],['早寝を心がけよ。','腹八分目がよい。','まず水を一杯。','背すじを伸ばせ。'],['まねすると筋肉痛。','湯ざめに注意。','寝ぐせが直らぬ。','無理せず布団へ。']],
 [['もう玄関にいる。','手土産を持って来る。','思ったより早い。','笑いながら来る。'],['遅れるが来る。','気長に待て。','便りが先に来る。','茶でも飲んで待て。'],['道をまちがえている。','来たが、すぐ帰る。','今日ではなかった。','代わりの者が来る。']],
 [['そこにある。','見つかる。しかも二つ。','すぐ手もとに戻る。','人が届けてくれる。'],['そのあたりを探せ。','忘れたころに出る。','下のほうを見よ。','人に聞けば出る。'],['そこにはない。','見つけたが別の物。','もう一つなくす。','ずっと手に持っていた。']]];
-const SUM=[['調べるほどに、めでたい。','項目ごと、輝いている。','出典は、天にあり。'],['ほどほどに、特筆すべし。','加筆すれば、さらによし。'],['要出典の一日。','スタブのごとき運気。','編集合戦に巻き込まれる。']];
 const tone=r=>/凶/.test(r)?2:/^(?:大吉|中吉)$/.test(r)?0:1;
 
 function compose(name,text,r){
@@ -157,7 +156,7 @@ function compose(name,text,r){
     const p=ps.splice(bi,1)[0];
     f[i]={t:'「'+p.p+'」'+pick(T[i][k]),b:[...p.b].length>110?[...p.b].slice(0,109).join('')+'…':p.b};
   }
-  return{n:name,r,s:pick(SUM[k]),f};
+  return{n:name,r,f};
 }
 async function draw(tp,r,signal,found){
   const all=Object.values(TOPICS).slice(1);
@@ -184,7 +183,7 @@ const el=(t,x,p)=>{const e=document.createElement(t);e.textContent=x;p?.append(e
 
 function show(o,scroll=true){
   cur=o;const q=o.q,hide=!!q&&!q.done;$('draw').hidden=true;$('quiz').hidden=!hide;$('after').hidden=hide;$('verdict').hidden=!(q&&q.done);$('result').hidden=false;
-  $('no').textContent='第'+kan(o.no)+'番';const nm=hide?'？？？'+o.r:full(o);$('name').textContent=nm;$('result').classList.toggle('bad',/凶/.test(o.r));$('sum').textContent=hide?'このお告げは、何のこと？':o.s;
+  $('no').textContent='第'+kan(o.no)+'番';const nm=hide?'？？？'+o.r:full(o);$('name').textContent=nm;$('result').classList.toggle('bad',/凶/.test(o.r));$('sum').textContent='このお告げは、何のこと？';$('sum').hidden=!hide;
   $('name').style.fontSize=`clamp(26px,${Math.min(13,78/(nm.length))}vw,${Math.min(64,380/(nm.length))}px)`;
   const c=$('cols');c.replaceChildren();
   c.style.height=Math.max(300,Math.ceil(Math.max(...o.f.map(f=>f.t.length))/2+2)*15.5+85)+'px';
@@ -212,7 +211,7 @@ function links(o){
 const PAGE=/^https?:/.test(location.protocol)?location.origin+location.pathname:'';
 function shareText(o){
   const end='\n引用元：ウィキペディア「'+o.n+'」\n#森羅万象おみくじ'+(PAGE?'\n'+PAGE:''),len=t=>[...t].length;
-  let t='【'+full(o)+'】'+o.s,room=128-len(t)-len(end.replace(PAGE,''));
+  let t='【'+full(o)+'】',room=128-len(t)-len(end.replace(PAGE,''));
   for(const i of[0,1,2,3,4,5]){const l='\n'+C[i]+'：'+o.f[i].t;if(len(l)<=room){t+=l;room-=len(l)}}
   return t+end;
 }
@@ -223,7 +222,7 @@ async function picture(o){
   box('#c42a1b',0,0,1080,1080);box('#9c1d12',40,50,1000,954);box('#fffdf7',40,36,1000,954);
   g.textAlign='center';g.textBaseline='middle';
   const put=(t,y,z,f,col)=>{g.fillStyle=col;do g.font=z+'px '+f;while(g.measureText(t).width>920&&(z-=2)>20);g.fillText(t,540,y)};
-  put('第'+kan(o.no)+'番',74,30,Z,'#241310');put(full(o),160,112,B,red);put(o.s,246,34,Z,'#241310');box(red,76,284,928,4);box(red,76,292,928,2);
+  put('第'+kan(o.no)+'番',82,32,Z,'#241310');put(full(o),190,128,B,red);box(red,76,284,928,4);box(red,76,292,928,2);
   const vert=(ch,x,y,z)=>{g.save();g.translate(x,y);if(/[ー～〜…「」『』（）()\-―]/.test(ch))g.rotate(Math.PI/2);else if(/[、。]/.test(ch))g.translate(z*.6,-z*.6);else if(/[ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/.test(ch))g.translate(z*.1,-z*.1);g.fillText(ch,0,0);g.restore()};
   o.f.forEach((f,i)=>{const x=1004-i*154.6-77,h=C[i].length*33+16;if(i)box('#e5b9ae',x+76,312,2,620);
     box(red,x-24,312,48,h);g.fillStyle='#fff';g.font='700 29px '+Z;[...C[i]].forEach((ch,k)=>vert(ch,x,312+24+k*33,29));
@@ -265,7 +264,7 @@ function rack(){$('rack').hidden=!knots.length;$('knots').replaceChildren();knot
 $('live').onclick=live;$('again').onclick=()=>reset();
 $('stop').onclick=()=>{const c=ctl;c.abort();ctl=null;load(false);setBusy(false);$('msg').textContent='筒を置きました。'};
 $('tie').onclick=()=>{const{q,...k}=cur;knots=[k,...knots].slice(0,60);put('omk-knots',knots);rack();$('tie').disabled=true;$('tie').textContent='結びました'};
-$('copy').onclick=async()=>{const t=`【${full(cur)}】${cur.s}\n`+cur.f.map((f,i)=>C[i]+'：'+f.t).join('\n')+'\n#森羅万象おみくじ';try{await navigator.clipboard.writeText(t);$('copy').textContent='コピーしました'}catch{$('copy').textContent='コピーできません'}};
+$('copy').onclick=async()=>{const t=`【${full(cur)}】\n`+cur.f.map((f,i)=>C[i]+'：'+f.t).join('\n')+'\n#森羅万象おみくじ';try{await navigator.clipboard.writeText(t);$('copy').textContent='コピーしました'}catch{$('copy').textContent='コピーできません'}};
 const setMode=m=>{mode=m;put('omk-mode',m);$('m0').setAttribute('aria-pressed',!m);$('m1').setAttribute('aria-pressed',!!m);$('msg').textContent=m?'題名が伏せられた札から、何のことか当ててください。':'何が大吉で、何が大凶か。引くまでわかりません。'};
 $('m0').onclick=()=>busy||setMode(0);$('m1').onclick=()=>busy||setMode(1);setMode(mode?1:0);
 let card=null,cardUrl='';
