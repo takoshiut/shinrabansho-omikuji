@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>森羅万象おみくじ</title>
-<meta name="description" content="ウィキペディアの記事が、そのままお告げになるおみくじ。次は何吉？">
-<meta property="og:title" content="森羅万象おみくじ"><meta property="og:description" content="ウィキペディアの記事が、そのままお告げになるおみくじ。次は何吉？"><meta property="og:type" content="website"><meta property="og:url" content="https://takoshiut.github.io/shinrabansho-omikuji/"><meta property="og:image" content="https://takoshiut.github.io/shinrabansho-omikuji/og.png"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta name="twitter:card" content="summary">
+<meta name="description" content="ウィキペディアの記事をランダムに選び、その中の文で運勢を占うおみくじです。">
+<meta property="og:title" content="森羅万象おみくじ"><meta property="og:description" content="ウィキペディアの記事をランダムに選び、その中の文で運勢を占うおみくじです。"><meta property="og:type" content="website"><meta property="og:url" content="https://takoshiut.github.io/shinrabansho-omikuji/"><meta property="og:image" content="https://takoshiut.github.io/shinrabansho-omikuji/og.png"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c42a1b'/%3E%3Cpath d='M9 10l4-3h6l4 3v16l-4 3h-6l-4-3z' fill='%23f3cd8c'/%3E%3Crect x='14.5' y='2' width='3' height='9' fill='%23fff'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Old+Mincho:wght@500;700&display=swap">
@@ -55,7 +55,7 @@ a{color:var(--gold);overflow-wrap:anywhere}[hidden]{display:none!important}
 <text x="150" y="182" text-anchor="middle" font-family="Yuji Syuku,serif" font-size="38" fill="#241310"><tspan x="150">森羅</tspan><tspan x="150" dy="44">万象</tspan></text>
 </g></svg></div>
 <div id="load" hidden><div id="seals"></div><p id="sec" aria-hidden="true"></p></div>
-<p id="msg" role="status">ウィキペディアの記事をランダムに1つ引いて、その文章で運勢を占います</p>
+<p id="msg" role="status">ウィキペディアの記事を1つランダムに選び、その中の文で運勢を占います</p>
 <div class="mode" role="group" aria-label="遊び方"><button id="m0">ふつうに引く</button><button id="m1">題名当て</button></div>
 <div id="topics" role="group" aria-label="題材"></div>
 <div class="row"><button class="main" id="live">おみくじを引く</button><button id="stop" hidden>やめる</button></div>
@@ -89,8 +89,8 @@ dl{margin:12px 0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:9px 
 <div class="row"><button class="main" id="again">もう一度引く</button><button id="tie">結ぶ</button></div>
 <div id="share"><img id="prev" alt="共有用の正方形の画像" hidden>
 <div class="row"><button class="main" id="send" hidden>画像つきで共有</button><button id="cimg" hidden>画像をコピー</button><button id="img">画像を保存</button></div>
-<p>文とリンクだけを送る</p><div class="row"><a id="sx" target="_blank" rel="noopener">X</a><a id="sl" target="_blank" rel="noopener">LINE</a><a id="sb" target="_blank" rel="noopener">Bluesky</a><button id="copy">文をコピー</button></div></div>
-<div class="src"><h2>お告げの元の文</h2><dl id="facts"></dl><p>出典 <span id="links"></span>（CC BY-SA 4.0、一部を抜粋）</p></div></div>
+<p>画像なしで、文とリンクを送る</p><div class="row"><a id="sx" target="_blank" rel="noopener">X</a><a id="sl" target="_blank" rel="noopener">LINE</a><a id="sb" target="_blank" rel="noopener">Bluesky</a><button id="copy">文をコピー</button></div></div>
+<div class="src"><h2>お告げのもとになった文</h2><dl id="facts"></dl><p>出典 <span id="links"></span>（CC BY-SA 4.0、一部を抜粋）</p></div></div>
 </section>
 
 <style>
@@ -99,8 +99,8 @@ footer{margin-top:36px;font-size:14px}footer p{margin:0 0 8px}
 #knots{display:flex;flex-wrap:wrap;gap:0 8px}
 #knots button{writing-mode:vertical-rl;background:var(--paper);color:var(--ink);border:0;border-radius:0 0 5px 5px;padding:14px 9px;min-width:44px;font-size:15px}
 </style>
-<footer><p>運勢は、<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener">ウィキペディア日本語版</a>の記事から抜き出した文に、決まり文句を自動で添えたお遊びです。抜き出しは機械任せなので、前後の意味は元の記事でご確認ください。ウィキメディア財団とは関係のない非公式のものです。</p><p>記事の文は<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>で提供されています。</p></footer>
-<section id="rack" hidden><div id="knots"></div><p>結んだくじ。押すと読み返せます（この端末にだけ残ります）。</p></section>
+<footer><p>運勢は、<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener">ウィキペディア日本語版</a>の記事から文を自動で抜き出し、決まり文句を添えて作っています。文の一部だけを抜き出すため、元の意味と違って読めることがあります。正確な内容は元の記事をご確認ください。このサイトは非公式で、ウィキメディア財団とは関係ありません。</p><p>記事の文は<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>で提供されています。</p></footer>
+<section id="rack" hidden><div id="knots"></div><p>結んだおみくじです。押すと読み返せます。保存先はこの端末だけです。</p></section>
 </main>
 <script>{
 const $=i=>document.getElementById(i),C=['仕事運','恋愛運','金運','健康運','待ち人','失せ物'];
@@ -193,7 +193,7 @@ function show(o,scroll=true){
   o.l.forEach((l,i)=>{if(i)$('links').append('、');const a=el('a',l.title||l.url,$('links'));a.href=l.url;a.target='_blank';a.rel='noopener'});
   $('tie').disabled=knots.some(k=>k.id===o.id);$('tie').textContent=$('tie').disabled?'結びました':'結ぶ';$('copy').textContent='文をコピー';
   if(q){$('verdict').textContent=q.done?(q.won?`当たり！ ${q.pts}点`:`答えは「${o.n}」`)+`\n${score.n}問で合計${score.p}点`:'';
-    $('qnote').textContent=`いま当てれば${q.pts}点。お告げを開くか外すと、1点ずつ減ります。`;
+    $('qnote').textContent=`いま正解すると${q.pts}点。お告げを1つ開くか、答えを間違えるたびに1点減ります。`;
     $('hint').disabled=q.open>=6;$('opts').replaceChildren();
     q.opts.forEach(x=>{const b=el('button',x,$('opts'));b.disabled=q.out.includes(x);b.onclick=()=>guess(x)})}
   if(!hide){links(o);makeCard(o)}
@@ -202,7 +202,7 @@ function show(o,scroll=true){
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const deal=o=>mode?{...o,q:{open:1,pts:6,out:[],opts:mix([o.n,...o.d])}}:o;
 function finish(won){const q=cur.q;q.done=true;q.won=won;if(!won)q.pts=0;score.n++;score.p+=q.pts;show(cur)}
-function guess(x){const q=cur.q;if(x===cur.n)return finish(true);q.out.push(x);q.pts=Math.max(1,q.pts-1);show(cur,false);$('qnote').textContent=`「${x}」ではありません。いま当てれば${q.pts}点。`}
+function guess(x){const q=cur.q;if(x===cur.n)return finish(true);q.out.push(x);q.pts=Math.max(1,q.pts-1);show(cur,false);$('qnote').textContent=`「${x}」ではありません。いま正解すると${q.pts}点。`}
 $('hint').onclick=()=>{const q=cur.q;q.open++;q.pts=Math.max(1,q.pts-1);show(cur,false)};$('give').onclick=()=>finish(false);
 function links(o){
   const e=encodeURIComponent,body=shareText(o);
@@ -247,25 +247,25 @@ function load(on){
 function stampTo(n){[...$('seals').children].forEach((b,i)=>b.className=i<n?'on':i===n?'now':'')}
 async function live(){
   if(busy)return;setBusy(true,true);load(true);ctl=new AbortController();const my=ctl,ok=()=>{if(my.signal.aborted)throw Error('stop')};
-  $('msg').textContent='ウィキペディアの棚を、がらがら混ぜています。';
+  $('msg').textContent='ウィキペディアの記事を選んでいます。';
   const slow=setTimeout(()=>my.abort(),25000);
   try{
-    const t=Date.now(),o=await draw(TOPICS[topic],rank(),my.signal,()=>{$('msg').textContent='記事が出てきました。お告げを探しています。';stampTo(0)});
+    const t=Date.now(),o=await draw(TOPICS[topic],rank(),my.signal,()=>{$('msg').textContent='記事が決まりました。お告げに使う文を探しています。';stampTo(0)});
     await wait(Math.max(0,1300-(Date.now()-t)));ok();
-    $('msg').textContent='お告げを書きつけています。';
+    $('msg').textContent='お告げを書いています。';
     for(let i=1;i<=6;i++){stampTo(i);await wait(170);ok()}
     await wait(250);ok();seen.push(o.id0);seen=seen.slice(-200);put('omk-seen',seen);load(false);setBusy(false);show(stamp(deal(o)));
   }catch(e){
     if(ctl!==my)return;load(false);setBusy(false);
-    $('msg').textContent=e.message==='empty'?'よいお告げが見つかりませんでした。もう一度どうぞ。':'ウィキペディアにつながりませんでした。電波を確かめて、もう一度どうぞ。';
+    $('msg').textContent=e.message==='empty'?'お告げに使える文が見つかりませんでした。もう一度引いてください。':'ウィキペディアに接続できませんでした。通信状況を確かめて、もう一度引いてください。';
   }finally{clearTimeout(slow)}
 }
 function rack(){$('rack').hidden=!knots.length;$('knots').replaceChildren();knots.forEach(k=>el('button',full(k),$('knots')).onclick=()=>{if(!busy)show(k)})}
 $('live').onclick=live;$('again').onclick=()=>reset();
-$('stop').onclick=()=>{const c=ctl;c.abort();ctl=null;load(false);setBusy(false);$('msg').textContent='筒を置きました。'};
+$('stop').onclick=()=>{const c=ctl;c.abort();ctl=null;load(false);setBusy(false);$('msg').textContent='おみくじを引くのをやめました。'};
 $('tie').onclick=()=>{const{q,...k}=cur;knots=[k,...knots].slice(0,60);put('omk-knots',knots);rack();$('tie').disabled=true;$('tie').textContent='結びました'};
 $('copy').onclick=async()=>{const t=`【${full(cur)}】\n`+cur.f.map((f,i)=>C[i]+'：'+f.t).join('\n')+'\n#森羅万象おみくじ';try{await navigator.clipboard.writeText(t);$('copy').textContent='コピーしました'}catch{$('copy').textContent='コピーできません'}};
-const setMode=m=>{mode=m;put('omk-mode',m);$('m0').setAttribute('aria-pressed',!m);$('m1').setAttribute('aria-pressed',!!m);$('msg').textContent=m?'題名が伏せられた札から、何のことか当ててください。':'ウィキペディアの記事をランダムに1つ引いて、その文章で運勢を占います'};
+const setMode=m=>{mode=m;put('omk-mode',m);$('m0').setAttribute('aria-pressed',!m);$('m1').setAttribute('aria-pressed',!!m);$('msg').textContent=m?'お告げを読んで、伏せてある題名を当ててください':'ウィキペディアの記事を1つランダムに選び、その中の文で運勢を占います'};
 $('m0').onclick=()=>busy||setMode(0);$('m1').onclick=()=>busy||setMode(1);setMode(mode?1:0);
 let card=null,cardUrl='';
 async function makeCard(o){
