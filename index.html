@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <title>森羅万象おみくじ</title>
 <meta name="description" content="ウィキペディアの記事が、そのままお告げになるおみくじ。次は何吉？">
-<meta property="og:title" content="森羅万象おみくじ"><meta property="og:description" content="ウィキペディアの記事が、そのままお告げになるおみくじ。次は何吉？"><meta property="og:type" content="website"><meta name="twitter:card" content="summary">
+<meta property="og:title" content="森羅万象おみくじ"><meta property="og:description" content="ウィキペディアの記事が、そのままお告げになるおみくじ。次は何吉？"><meta property="og:type" content="website"><meta property="og:url" content="https://takoshiut.github.io/shinrabansho-omikuji/"><meta property="og:image" content="https://takoshiut.github.io/shinrabansho-omikuji/og.png"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c42a1b'/%3E%3Cpath d='M9 10l4-3h6l4 3v16l-4 3h-6l-4-3z' fill='%23f3cd8c'/%3E%3Crect x='14.5' y='2' width='3' height='9' fill='%23fff'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Old+Mincho:wght@500;700&display=swap">
@@ -76,7 +76,7 @@ a{color:var(--gold);overflow-wrap:anywhere}[hidden]{display:none!important}
 #opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #opts button{background:var(--paper);color:var(--ink);border-color:var(--paper);overflow-wrap:anywhere}#opts button:disabled{text-decoration:line-through}
 .cols .shut{opacity:.35}
-#share{text-align:center;margin-top:24px}#share .row{margin-top:8px}
+#share{text-align:center;margin-top:24px}#share .row{margin-top:12px}#share p{margin:20px 0 0}#prev{display:block;width:min(70vw,260px);aspect-ratio:1;margin:auto;border:3px solid #fff}
 #share a{display:flex;align-items:center;min-height:48px;padding:10px 18px;border:2px solid #fff;border-radius:6px;color:#fff;text-decoration:none;font-weight:700}
 .src h2{font-size:26px;margin-top:34px}
 dl{margin:12px 0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:9px 12px}dt{font-weight:700;color:var(--gold)}dd{margin:0}
@@ -87,7 +87,9 @@ dl{margin:12px 0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:9px 
 <div id="quiz" hidden><p id="qnote"></p><div id="opts"></div><div class="row"><button id="hint">次のお告げを開く</button><button id="give">降参して答えを見る</button></div></div>
 <div id="after">
 <div class="row"><button class="main" id="again">もう一度引く</button><button id="tie">結ぶ</button></div>
-<div id="share"><b>共有する</b><div class="row"><a id="sx" target="_blank" rel="noopener">X</a><a id="sl" target="_blank" rel="noopener">LINE</a><a id="sb" target="_blank" rel="noopener">Bluesky</a><button id="send" hidden>画像で共有</button><button id="img">画像を保存</button><button id="copy">文をコピー</button></div></div>
+<div id="share"><img id="prev" alt="共有用の正方形の画像" hidden>
+<div class="row"><button class="main" id="send" hidden>画像つきで共有</button><button id="cimg" hidden>画像をコピー</button><button id="img">画像を保存</button></div>
+<p>文とリンクだけを送る</p><div class="row"><a id="sx" target="_blank" rel="noopener">X</a><a id="sl" target="_blank" rel="noopener">LINE</a><a id="sb" target="_blank" rel="noopener">Bluesky</a><button id="copy">文をコピー</button></div></div>
 <div class="src"><h2>お告げの元の文</h2><dl id="facts"></dl><p>出典 <span id="links"></span>（CC BY-SA 4.0、一部を抜粋）</p></div></div>
 </section>
 
@@ -195,7 +197,7 @@ function show(o,scroll=true){
     $('qnote').textContent=`いま当てれば${q.pts}点。お告げを開くか外すと、1点ずつ減ります。`;
     $('hint').disabled=q.open>=6;$('opts').replaceChildren();
     q.opts.forEach(x=>{const b=el('button',x,$('opts'));b.disabled=q.out.includes(x);b.onclick=()=>guess(x)})}
-  if(!hide)links(o);
+  if(!hide){links(o);makeCard(o)}
   if(scroll)scrollTo({top:0});
 }
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -216,18 +218,19 @@ function shareText(o){
 }
 async function picture(o){
   await Promise.all([document.fonts.load('90px "Yuji Syuku"',full(o)),document.fonts.load('700 36px "Zen Old Mincho"',o.f.map(f=>f.t).join(''))]).catch(()=>{});
-  const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),B='"Yuji Syuku","Hiragino Mincho ProN",serif',Z='"Zen Old Mincho","Hiragino Mincho ProN",serif';
+  const c=document.createElement('canvas');c.width=c.height=1080;const g=c.getContext('2d'),B='"Yuji Syuku","Hiragino Mincho ProN",serif',Z='"Zen Old Mincho","Hiragino Mincho ProN",serif';
   const red=/凶/.test(o.r)?'#2c3358':'#c42a1b',box=(f,...a)=>{g.fillStyle=f;g.fillRect(...a)};
-  box('#c42a1b',0,0,1080,1350);box('#9c1d12',60,66,960,1210);box('#fffdf7',60,50,960,1210);
+  box('#c42a1b',0,0,1080,1080);box('#9c1d12',40,50,1000,954);box('#fffdf7',40,36,1000,954);
   g.textAlign='center';g.textBaseline='middle';
-  const put=(t,y,z,f,col)=>{g.fillStyle=col;do g.font=z+'px '+f;while(g.measureText(t).width>880&&(z-=2)>20);g.fillText(t,540,y)};
-  put('第'+kan(o.no)+'番',105,34,Z,'#241310');put(full(o),205,132,B,red);put(o.s,315,38,Z,'#241310');box(red,100,360,880,4);box(red,100,369,880,2);
+  const put=(t,y,z,f,col)=>{g.fillStyle=col;do g.font=z+'px '+f;while(g.measureText(t).width>920&&(z-=2)>20);g.fillText(t,540,y)};
+  put('第'+kan(o.no)+'番',74,30,Z,'#241310');put(full(o),160,112,B,red);put(o.s,246,34,Z,'#241310');box(red,76,284,928,4);box(red,76,292,928,2);
   const vert=(ch,x,y,z)=>{g.save();g.translate(x,y);if(/[ー～〜…「」『』（）()\-―]/.test(ch))g.rotate(Math.PI/2);else if(/[、。]/.test(ch))g.translate(z*.6,-z*.6);else if(/[ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/.test(ch))g.translate(z*.1,-z*.1);g.fillText(ch,0,0);g.restore()};
-  o.f.forEach((f,i)=>{const x=980-i*147-73,h=C[i].length*36+20;if(i)box('#e5b9ae',x+73,395,2,800);
-    box(red,x-27,395,54,h);g.fillStyle='#fff';g.font='700 32px '+Z;[...C[i]].forEach((ch,k)=>vert(ch,x,395+28+k*36,32));
-    g.fillStyle='#241310';g.font='700 35px '+Z;const L=[[]];[...f.t].forEach(ch=>{const l=L[L.length-1];l.length>=16&&!/[、。」』）ー]/.test(ch)?L.push([ch]):l.push(ch)});
-    L.forEach((l,c)=>l.forEach((ch,k)=>vert(ch,x+(L.length-1)*23-c*46,545+k*38,35)))});
-  put('出典：ウィキペディア日本語版「'+o.n+'」 CC BY-SA 4.0（抜粋）',1228,22,Z,'#6b4a42');put('森羅万象おみくじ',1312,38,B,'#fff');
+  o.f.forEach((f,i)=>{const x=1004-i*154.6-77,h=C[i].length*33+16;if(i)box('#e5b9ae',x+76,312,2,620);
+    box(red,x-24,312,48,h);g.fillStyle='#fff';g.font='700 29px '+Z;[...C[i]].forEach((ch,k)=>vert(ch,x,312+24+k*33,29));
+    g.fillStyle='#241310';const t=[...f.t],big=t.length<=30,z=big?33:30,st=big?35:32,per=big?14:15,L=[[]];
+    t.forEach(ch=>{const l=L[L.length-1];if(l.length<per||(l.length===per&&/[、。」』）]/.test(ch)))l.push(ch);else L.push(/[、。」』）ーぁぃぅぇぉっゃゅょァィゥェォッャュョ]/.test(ch)?[l.pop(),ch]:[ch])});
+    g.font='700 '+z+'px '+Z;L.forEach((l,c)=>l.forEach((ch,k)=>vert(ch,x+(L.length-1)*(z*.68)-c*z*1.36,446+k*st,z)))});
+  put('出典：ウィキペディア日本語版「'+o.n+'」 CC BY-SA 4.0（抜粋）',971,20,Z,'#6b4a42');put('森羅万象おみくじ　'+PAGE.replace(/^https:\/\/|\/$/g,''),1040,26,Z,'#fff');
   return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/png'));
 }
 function reset(m){$('result').hidden=true;$('draw').hidden=false;$('msg').textContent=m||'次は何が出るでしょう。';scrollTo({top:0})}
@@ -265,10 +268,18 @@ $('tie').onclick=()=>{const{q,...k}=cur;knots=[k,...knots].slice(0,60);put('omk-
 $('copy').onclick=async()=>{const t=`【${full(cur)}】${cur.s}\n`+cur.f.map((f,i)=>C[i]+'：'+f.t).join('\n')+'\n#森羅万象おみくじ';try{await navigator.clipboard.writeText(t);$('copy').textContent='コピーしました'}catch{$('copy').textContent='コピーできません'}};
 const setMode=m=>{mode=m;put('omk-mode',m);$('m0').setAttribute('aria-pressed',!m);$('m1').setAttribute('aria-pressed',!!m);$('msg').textContent=m?'題名が伏せられた札から、何のことか当ててください。':'何が大吉で、何が大凶か。引くまでわかりません。'};
 $('m0').onclick=()=>busy||setMode(0);$('m1').onclick=()=>busy||setMode(1);setMode(mode?1:0);
-const shot=async()=>new File([await picture(cur)],'omikuji-'+cur.no+'.png',{type:'image/png'});
-$('img').onclick=async()=>{const b=$('img');b.disabled=true;try{const u=URL.createObjectURL(await shot()),a=document.createElement('a');a.href=u;a.download='omikuji-'+cur.no+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000);b.textContent='保存しました'}catch{b.textContent='保存できませんでした'}b.disabled=false;setTimeout(()=>b.textContent='画像を保存',2500)};
+let card=null,cardUrl='';
+async function makeCard(o){
+  card=null;$('prev').hidden=true;['send','img','cimg'].forEach(i=>$(i).disabled=true);
+  try{const b=await picture(o);if(cur!==o)return;card=new File([b],'omikuji-'+o.no+'.png',{type:'image/png'});
+    URL.revokeObjectURL(cardUrl);cardUrl=URL.createObjectURL(b);$('prev').src=cardUrl;$('prev').hidden=false;['send','img','cimg'].forEach(i=>$(i).disabled=false)}catch{}
+}
+const say=(b,t,back)=>{b.textContent=t;setTimeout(()=>b.textContent=back,2500)};
+$('img').onclick=()=>{const a=document.createElement('a');a.href=cardUrl;a.download=card.name;document.body.append(a);a.click();a.remove();say($('img'),'保存しました','画像を保存')};
 try{$('send').hidden=!navigator.canShare?.({files:[new File(['x'],'x.png',{type:'image/png'})]})}catch{}
-$('send').onclick=async()=>{const b=$('send');b.disabled=true;try{await navigator.share({files:[await shot()],text:shareText(cur)})}catch(e){if(e.name!=='AbortError'){b.textContent='共有できませんでした';setTimeout(()=>b.textContent='画像で共有',2500)}}b.disabled=false};
+$('cimg').hidden=!$('send').hidden||!window.ClipboardItem||!navigator.clipboard?.write;
+$('cimg').onclick=()=>navigator.clipboard.write([new ClipboardItem({'image/png':card})]).then(()=>say($('cimg'),'コピーしました','画像をコピー'),()=>say($('cimg'),'コピーできません','画像をコピー'));
+$('send').onclick=()=>navigator.share({files:[card],text:shareText(cur)}).catch(e=>{if(e.name!=='AbortError')say($('send'),'共有できませんでした','画像つきで共有')});
 let topic=get('omk-topic','おまかせ');if(!(topic in TOPICS))topic='おまかせ';
 Object.keys(TOPICS).forEach(k=>{const b=el('button',k,$('topics'));b.setAttribute('aria-pressed',k===topic);b.onclick=()=>{topic=k;put('omk-topic',k);[...$('topics').children].forEach(x=>x.setAttribute('aria-pressed',x===b))}});
 rack();
